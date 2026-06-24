@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣直銷市場 PAW 競品分析站</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --crimson: #DB2654;
+    --plum: #893955;
+    --gold: #C9A227;
+    --gold-soft: #ECE08B;
+    --teal: #0DACBF;
+    --teal-deep: #0a8a99;
+    --forest: #0C421E;
+    --bg: #F0E6D6;
+    --surface: #FBF6EC;
+    --surface2: #F5ECDC;
+    --border: rgba(137,57,85,0.16);
+    --text: #3a2e2a;
+    --muted: rgba(58,46,42,0.55);
+    --faint: rgba(58,46,42,0.1);
+    --font-display: 'Georgia', 'Times New Roman', serif;
+    --font-ui: 'Helvetica Neue', 'Arial', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--crimson);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: bold; color: #fff; letter-spacing: 1px;
+  }
+  .header-title { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; }
+  .header-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .header-badge {
+    font-size: 10px; padding: 3px 10px;
+    border: 1px solid var(--teal);
+    border-radius: 20px; color: var(--teal);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; height: calc(100vh - 65px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px 0;
+    background: var(--surface);
+  }
+  .sidebar-label {
+    font-size: 10px; letter-spacing: 0.12em; color: var(--muted);
+    padding: 0 16px 8px; text-transform: uppercase;
+  }
+  .company-btn {
+    width: 100%; text-align: left;
+    padding: 10px 16px;
+    background: none; border: none; cursor: pointer;
+    color: var(--muted);
+    font-family: var(--font-ui);
+    font-size: 13px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .company-btn:hover { color: var(--text); background: var(--faint); }
+  .company-btn.active {
+    color: var(--text);
+    border-left-color: var(--crimson);
+    background: rgba(219,38,84,0.08);
+  }
+  .company-btn .rank-num {
+    font-size: 10px; color: var(--muted);
+    min-width: 18px;
+  }
+  .company-btn.active .rank-num { color: var(--crimson); }
+  .company-btn .co-tag {
+    font-size: 9px; padding: 1px 5px;
+    border-radius: 3px; margin-left: auto;
+  }
+  .tag-local { background: rgba(12,66,30,0.12); color: #1a6b3a; }
+  .tag-foreign { background: rgba(13,172,191,0.14); color: var(--teal-deep); }
+
+  /* ── MAIN ── */
+  .main { flex: 1; overflow-y: auto; padding: 28px 32px; }
+
+  /* ── COMPANY HERO ── */
+  .company-hero {
+    display: block;
+    margin-bottom: 28px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-top {
+    display: flex; align-items: flex-start; gap: 20px;
+  }
+  .hero-icon {
+    width: 56px; height: 56px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 20px; font-weight: bold;
+    flex-shrink: 0;
+  }
+  .hero-name { font-size: 22px; font-family: var(--font-display); font-weight: bold; }
+  .hero-en { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .hero-meta { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .meta-chip {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 20px; border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .meta-chip.highlight { border-color: var(--gold); color: var(--gold); }
+  .hero-cards {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .hc-label {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    font-weight: 600; margin-bottom: 10px;
+  }
+  .hc-tagline {
+    font-family: var(--font-display);
+    font-size: 18px; font-weight: bold; line-height: 1.6;
+    color: var(--text);
+  }
+  .hc-essence {
+    font-size: 13.5px; line-height: 1.85; color: var(--muted);
+  }
+  @media (max-width: 720px) {
+    .hero-cards { grid-template-columns: 1fr; }
+  }
+
+  /* ── PAW TABS ── */
+  .paw-tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .paw-tab {
+    padding: 10px 20px;
+    background: none; border: none; cursor: pointer;
+    color: var(--muted);
+    font-family: var(--font-ui); font-size: 13px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .paw-tab:hover { color: var(--text); }
+  .paw-tab.active { color: var(--text); border-bottom-color: var(--crimson); }
+  .paw-tab .tab-letter {
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: bold;
+    margin-right: 6px;
+  }
+  .paw-tab:nth-child(1) .tab-letter { color: var(--crimson); }
+  .paw-tab:nth-child(2) .tab-letter { color: var(--teal); }
+  .paw-tab:nth-child(3) .tab-letter { color: var(--gold); }
+  .paw-tab:nth-child(4) .tab-letter { color: var(--plum); }
+
+  /* ── PANEL ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── METRICS ROW ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .metric-card .m-label { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .metric-card .m-val { font-size: 24px; font-weight: 600; font-family: var(--font-display); }
+  .metric-card .m-delta {
+    font-size: 11px; margin-top: 4px;
+  }
+  .up { color: #1a8a4a; }
+  .dn { color: var(--crimson); }
+  .fl { color: var(--muted); }
+
+  /* ── CHART SECTION ── */
+  .chart-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--teal); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ''; display: inline-block;
+    width: 3px; height: 14px; background: var(--teal); border-radius: 2px;
+  }
+  .chart-wrap { position: relative; width: 100%; height: 220px; }
+
+  /* ── INFO GRID ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+  }
+  .info-card .ic-title {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--plum); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .info-card .ic-title::before {
+    content: ''; display: inline-block;
+    width: 3px; height: 14px; background: var(--plum); border-radius: 2px;
+  }
+  .info-row {
+    display: flex; align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--faint);
+    gap: 12px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { font-size: 11px; color: var(--muted); min-width: 80px; flex-shrink: 0; }
+  .info-val { font-size: 13px; color: var(--text); flex: 1; line-height: 1.5; }
+
+  /* ── TAGS ── */
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 11px; padding: 3px 9px;
+    border-radius: 4px; border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  /* ── WAY FORWARD / ASSESSMENT ── */
+  .assess-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .assess-card {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .assess-card.strength { border-left: 3px solid #1a8a4a; }
+  .assess-card.weakness { border-left: 3px solid var(--crimson); }
+  .assess-card.opportunity { border-left: 3px solid var(--gold); }
+  .assess-card .ac-label {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .assess-card.strength .ac-label { color: #1a8a4a; }
+  .assess-card.weakness .ac-label { color: var(--crimson); }
+  .assess-card.opportunity .ac-label { color: var(--gold); }
+  .assess-card ul { list-style: none; }
+  .assess-card ul li {
+    font-size: 12px; color: var(--text);
+    padding: 5px 0; border-bottom: 1px solid var(--faint);
+    line-height: 1.5;
+  }
+  .assess-card ul li:last-child { border-bottom: none; }
+  .assess-card ul li::before { content: '— '; color: var(--muted); }
+
+  .threat-row {
+    background: var(--surface);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+  .threat-row .t-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+  .threat-row .t-text { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* ── TREND BADGE ── */
+  .trend-big {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px; margin-left: 10px;
+  }
+  .trend-big.up { background: rgba(26,138,74,0.12); color: #1a8a4a; }
+  .trend-big.dn { background: rgba(219,38,84,0.12); color: var(--crimson); }
+  .trend-big.fl { background: rgba(201,162,39,0.16); color: var(--gold); }
+
+  /* ── PEOPLE CHART ── */
+  .people-note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .people-note span { color: var(--text); }
+
+  /* ── REWARD LIST (system page, expandable) ── */
+  .reward-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .reward-item {
+    background: var(--surface2);
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .reward-item:hover { border-color: var(--border); }
+  .reward-item.open { border-color: var(--plum); background: var(--surface); }
+  .reward-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+  }
+  .reward-num {
+    font-family: var(--font-display); font-size: 15px; font-weight: bold;
+    color: var(--plum); min-width: 24px;
+  }
+  .reward-text { font-size: 13px; color: var(--text); flex: 1; }
+  .reward-pct {
+    font-size: 13px; font-weight: 600;
+    font-family: var(--font-display);
+    white-space: nowrap;
+  }
+  .reward-chev { color: var(--muted); font-size: 12px; transition: transform 0.2s; display: inline-block; }
+  .reward-item.open .reward-chev { transform: rotate(180deg); }
+  .reward-body {
+    display: none;
+    padding: 0 14px 14px 50px;
+  }
+  .reward-item.open .reward-body { display: block; }
+  .reward-detail-row {
+    display: flex; gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--faint);
+  }
+  .reward-detail-row:last-of-type { border-bottom: none; }
+  .rd-key {
+    font-size: 11px; color: var(--plum); min-width: 56px; flex-shrink: 0;
+    font-weight: 600; padding-top: 1px;
+  }
+  .rd-val { font-size: 12.5px; color: var(--text); line-height: 1.6; flex: 1; }
+  .reward-source {
+    display: inline-block; margin-top: 10px;
+    font-size: 10px; padding: 3px 9px; border-radius: 4px;
+    letter-spacing: 0.04em;
+  }
+  .src-official { background: rgba(26,138,74,0.14); color: #1a7a44; }
+  .src-semi { background: rgba(13,172,191,0.14); color: var(--teal-deep); }
+  .src-industry { background: rgba(201,162,39,0.18); color: #9a7d1e; }
+  .src-na { background: rgba(137,57,85,0.12); color: var(--plum); }
+
+  /* ── STAR BANNER (product page) ── */
+  .star-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 22px 24px;
+  }
+  .star-label {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .star-name {
+    font-family: var(--font-display); font-size: 24px; font-weight: bold;
+    margin-bottom: 10px; line-height: 1.3;
+  }
+  .star-desc { font-size: 14px; color: var(--text); line-height: 1.7; }
+
+  /* ── PRODUCT LINES (expandable with pct) ── */
+  .prodline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 10px; align-items: start; }
+  .prodline-chip {
+    background: var(--surface2);
+    border-radius: 0 6px 6px 0;
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .prodline-chip:hover { background: var(--surface); }
+  .prodline-chip.open { background: var(--surface); }
+  .pl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .pl-name { font-size: 13px; color: var(--text); }
+  .pl-pct { font-size: 14px; font-weight: 600; font-family: var(--font-display); white-space: nowrap; }
+  .pl-bar {
+    height: 5px; background: var(--faint); border-radius: 3px;
+    margin-top: 8px; overflow: hidden;
+  }
+  .pl-bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+  .pl-body { display: none; margin-top: 10px; }
+  .prodline-chip.open .pl-body { display: block; }
+  .pl-basis { font-size: 12.5px; color: var(--text); line-height: 1.65; margin-bottom: 8px; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo-mark">P</div>
+    <div>
+      <div class="header-title">PAW 競品分析站</div>
+      <div class="header-sub">台灣直銷市場 · 前10大公司</div>
+    </div>
+  </div>
+  <div class="header-badge">2022 – 2024 資料</div>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+const COMPANIES = [
+  {
+    id: 0, rank: 1, name: '安麗', en: 'Amway', type: 'foreign', origin: '美國',
+    color: '#DB2654', initials: 'AM',
+    founded_tw: 1982,
+    tagline: '直銷業的標竿巨人，用研發垂直整合築起最深的護城河',
+    essence: '台灣直銷的常青龍頭。安麗不靠單一爆品，而是以自有農場、自有研發的紐崔萊為核心信任資產，搭配美妝、家居、設備構築全品類大健康平台。35萬直銷商、連續六年成長、123億營收，它是這個產業的規模天花板，也是所有後進者必須仰望與繞道的對象。',
+    revenue: { 2022: 113.4, 2023: 117.3, 2024: 123 },
+    rev_delta: '+5.0%', rev_trend: 'up',
+    rev_note: '連續6年成長，2024年創歷史新高',
+    members: { 2022: '約30萬', 2023: '約33萬', 2024: '35萬+' },
+    members_trend: 'up',
+    members_note: '唯一有完整公開直銷商人數的前10大公司',
+    products: {
+      count: '400+項（台灣）',
+      lines: [
+        { name: '保健品（紐崔萊）', pct: '64.1%', source: 'official', basis: '安麗官方公開：紐崔萊系列佔台灣業績64.1%，為單一最大營收來源。' },
+        { name: '美妝（ARTISTRY）', pct: '約 18%', source: 'industry', basis: '業界推估：ARTISTRY為第二大主力，高端美妝定位，估佔約一成五至兩成。' },
+        { name: '家居清潔', pct: '約 8%', source: 'industry', basis: '業界推估：洗劑等日用消耗品回購穩定但客單低，估約一成以內。' },
+        { name: '廚具設備', pct: '約 6%', source: 'industry', basis: '業界推估：高單價耐久財，購買頻次低，估個位數佔比。' },
+        { name: '淨水/空氣機', pct: '約 4%', source: 'industry', basis: '業界推估：益之源淨水器等設備類，單價高但滲透率有限。' }
+      ],
+      star: '紐崔萊系列（佔業績64.1%）',
+      note: '產品多元，全球研發，100%滿意保證',
+      star_detail: '紐崔萊（Nutrilite）為全球最大植物營養素品牌，自有有機農場、種子到成品全程可追溯，是安麗最核心的信任資產，單一系列即佔台灣業績逾六成。',
+      positioning: '全品類大健康平台（保健+美妝+居家）',
+      analysis: '安麗的產品護城河來自「研發垂直整合＋品牌信任」。紐崔萊的農場到餐桌可追溯體系，是電商雜牌難以複製的差異化；ARTISTRY則切入高端美妝。400+品類讓直銷商有跨品類交叉銷售的空間，提升單一顧客的終身價值，但也意味著新進直銷商學習成本高。',
+      vs_avon: '安麗的全品類＋自有研發模式，是雅芳在保健與美妝雙線競爭的最大對手。雅芳若要差異化，需聚焦在安麗較弱的「個人化、輕量入門」產品與更靈活的數位通路，而非正面拚產品廣度。'
+    },
+    system: {
+      type: '多層次傳銷',
+      join_fee: '入會費約NT$200–500',
+      reward: [
+        { name: '銷售毛利（零售利潤）', pct: '約 25–30%', logic: '會員以批發價進貨、建議售價賣出，價差即為零售利潤。', condition: '成為合格安麗直銷商即可享有，無業績門檻。', tier: '所有直銷商', source: 'semi' },
+        { name: '銷售獎金（業績獎金）', pct: '3% – 21%', logic: '依個人＋小組當月總PV（點數）對應獎金級距表，業績越高％數越高，採累進制。', condition: '當月個人購貨需達基本PV門檻；小組總業績決定落點級距。', tier: '21%為最高銷售獎金級距（俗稱「21%階」），是邁向紅寶石、明珠的基礎', source: 'official' },
+        { name: '領導獎金（輔導獎金）', pct: '約 6%', logic: '當下線小組達到21%最高銷售獎金後「分離」獨立，上線可就該分離小組業績領取領導獎金。', condition: '需育成至少一條21%腿（分離小組）。', tier: '明珠／紅寶石以上獎銜', source: 'semi' },
+        { name: '國際獎銜獎金', pct: '另計紅利', logic: '達翡翠、鑽石等高階獎銜後，可額外領取年度紅利分配（翡翠獎金、鑽石獎金、執行專才鑽石獎金）。', condition: '翡翠：需育成3條21%腿；鑽石：需育成6條21%腿（達標月數有規定）。', tier: '翡翠 → 鑽石 → 行政鑽石 → 雙鑽 …直至皇冠大使', source: 'official' },
+        { name: '年終紅利／年結獎金', pct: '依獎銜分配', logic: '公司提撥部分年度營業額，依高階獎銜資格與全年業績累積進行年度分配。', condition: '須維持年度獎銜資格與業績累積標準。', tier: '高階獎銜專屬', source: 'semi' }
+      ],
+      exit: '100%滿意保證退款，廚具90天試用',
+      feature: '事業可繼承；OMO數位直銷商培訓完整',
+      system_pros: ['國際獎銜制度成熟，高階直銷商留存率高', '事業可繼承，建立長期經營安全感', '100%滿意保證大幅降低消費者購買風險'],
+      system_cons: ['獎銜達標門檻高，新人爬升較慢', '入會與制度學習成本偏高', '舊制對年輕兼職族吸引力不足']
+    },
+    strengths: ['連6年業績成長，抗衰退力最強', '35萬活躍直銷商，組織規模最大', '400+產品線，消費黏著度高', '數位化培訓完整（21天社群達人挑戰賽）'],
+    weaknesses: ['入會費偏高', '舊有直銷商年齡層偏高', '35歲以下購貨人數曾出現下滑'],
+    opportunities: ['OMO整合仍有深化空間', '年輕族群消費習慣數位轉型', '東南亞市場持續擴張'],
+    threat: '電商平台競價壓縮直銷產品溢價空間；直播帶貨與微商瓜分新人招募管道。但安麗品牌力與組織規模提供較強護城河。'
+  },
+  {
+    id: 1, rank: 2, name: '力匯', en: 'Riway', type: 'foreign', origin: '新加坡',
+    color: '#893955', initials: 'RW',
+    founded_tw: 2012,
+    tagline: '單一爆品的極致信仰者，成也鹿胎盤、敗也鹿胎盤',
+    essence: '一家把「聚焦」做到極致的公司。力匯幾乎以PURTIER鹿胎盤膠囊單一商品打天下，創辦人堅持回歸傳統面對面培訓、不做電商、不追網紅，用「陸軍打法」帶兵。顛峰時衝上134億，但當主力商品市場熱度回落，缺乏第二曲線的脆弱性也隨之顯現——它是直銷產業「高聚焦高風險」的最佳教材。',
+    revenue: { 2022: 116, 2023: 116, 2024: 90 },
+    rev_delta: '-22.4%', rev_trend: 'dn',
+    rev_note: '2024年大幅衰退，由頂峰134億跌至90億',
+    members: { 2022: '未公開', 2023: '未公開', 2024: '未公開' },
+    members_trend: 'fl',
+    members_note: '力匯不公開會員人數。2024年取消台灣萬人年會改至新加坡，組織動能備受關注。',
+    products: {
+      count: '極精簡（3–5項）',
+      lines: [
+        { name: 'PURTIER鹿胎盤膠囊（第七代）', pct: '約 90%+', source: 'industry', basis: '業界推估：力匯近乎單一商品打天下，鹿胎盤膠囊為絕對主力，估佔整體營收九成以上。' },
+        { name: '輔助性保健品', pct: '約 10%-', source: 'industry', basis: '業界推估：少數輔助性產品，營收貢獻有限。' }
+      ],
+      star: 'PURTIER鹿胎盤膠囊（近乎單一主力）',
+      note: '幾乎以單一商品打天下，第七代已升級，高度依賴此商品的市場聲量',
+      star_detail: 'PURTIER鹿胎盤膠囊是力匯近乎唯一的營收支柱，2024年升級至第七代。獨特配方訴求抗衰老，曾在新馬台掀起旋風，但整體營收高度押注在此單品的市場聲量上。',
+      positioning: '單一明星商品（高單價抗衰老）',
+      analysis: '力匯的產品策略是「極致聚焦」——以單一鹿胎盤膠囊打天下，優點是直銷商訓練簡單、訊息一致；致命缺點是缺乏第二成長曲線。當主力商品市場熱度回落（如2024年），整體營收便快速衰退22%，無其他品類緩衝。',
+      vs_avon: '力匯的單品模式對雅芳威脅有限，反而是負面教材：過度依賴單一爆品的脆弱性，提醒雅芳維持產品組合的平衡。雅芳可鎖定其高單價客群提供更完整的保養＋保健解決方案。'
+    },
+    system: {
+      type: '多層次傳銷（領袖培訓驅動）',
+      join_fee: '入會費偏高（市場傳聞門票式入會）',
+      reward: [
+        { name: '零售／推薦獎金', pct: '官方未公開', logic: '採二元制（雙軌制）為主，以新進直銷商推薦與兩側業績平衡計算獎金。', condition: '需推薦並建立左右兩線組織。', tier: '業界推估採雙軌＋階級獎銜混合', source: 'na' },
+        { name: '組織／對碰獎金', pct: '業界推估', logic: '雙軌制典型以左右線「對碰」較弱一側業績計算配對獎金。', condition: '兩線需同時有業績累積方能對碰。', tier: '官方未公開明確級距', source: 'industry' },
+        { name: '領袖培訓加成', pct: '非獎金％', logic: '力匯強調傳統面對面培訓（「陸軍打法」），透過領袖體系凝聚而非數位分潤。', condition: '參與創辦人主導之領袖培訓會議。', tier: '非百分比制度，屬組織文化加成', source: 'na' }
+      ],
+      exit: '標準退貨政策',
+      feature: '創辦人林汶鋒主導，強調傳統陸軍打法，不做電商不鼓勵網紅',
+      system_pros: ['單品制度訊息單純，直銷商上手快', '領袖培訓體系凝聚力強', '高單價帶來較高單筆獎金誘因'],
+      system_cons: ['營收高度集中單一商品，系統性風險高', '不做電商在數位時代拓展受限', '2024取消台灣年會，組織動能下滑訊號']
+    },
+    strengths: ['顛峰期品牌聲量強（134億）', '鹿胎盤膠囊獨特性高', '領袖培訓體系凝聚力強'],
+    weaknesses: ['單一商品風險極高', '2022年首次負成長後持續衰退', '不做電商策略在數位時代顯被動', '2024年取消台灣年會'],
+    opportunities: ['商品升級（第七代）帶來重新定位機會', '東南亞市場仍有潛力', '若能擴充產品線可降低集中風險'],
+    threat: '單一明星商品衰退後無備援產品線；消費者保健意識提升，同類競品增加；台灣業績連年下滑壓縮直銷商信心。'
+  },
+  {
+    id: 2, rank: 3, name: '葡眾', en: 'Pro-Partner', type: 'local', origin: '台灣',
+    color: '#0DACBF', initials: 'PP',
+    founded_tw: 1994,
+    tagline: '本土一哥，靠葡萄王生技把益生菌做成國民保健品',
+    essence: '台灣最大的本土直銷公司。葡眾最強的底氣來自母公司葡萄王生技的研發與製造能量——康貝兒乳酸菌、康貝爾餐包是它的國民級長銷品。它不靠話術靠產品力，會員黏著度高、口碑穩固，近年更延伸寵物保健與軟糖品類，是本土直銷「穩紮穩打、產品為王」的代表。',
+    revenue: { 2022: 103.9, 2023: 101.4, 2024: 108 },
+    rev_delta: '+6.5%', rev_trend: 'up',
+    rev_note: '2024年回升突破百億，葡萄王生技背書穩固',
+    members: { 2022: '歷史高', 2023: '突破新高', 2024: '持續成長' },
+    members_trend: 'up',
+    members_note: '葡眾2023年業績說明特別提及「突破新高的會員人數」，但未公開精確數字。為本土最大直銷公司。',
+    products: {
+      count: '50+項',
+      lines: [
+        { name: '益生菌（康爾喜/康貝兒）', pct: '約 45%', source: 'industry', basis: '業界推估：乳酸菌系列為葡眾核心支柱，回購率高，估佔近半營收。' },
+        { name: '餐包系列', pct: '約 20%', source: 'industry', basis: '業界推估：康貝爾餐包為長銷主力，估佔約兩成。' },
+        { name: '保健軟糖（紓衛菓）', pct: '約 10%', source: 'industry', basis: '業界推估：保健食品零食化新品，成長中但基期較小。' },
+        { name: '寵物益生菌（奇芮）', pct: '約 5%', source: 'industry', basis: '業界推估：2023新推寵物線，切入新市場，營收佔比尚小。' },
+        { name: '美容保養', pct: '約 20%', source: 'industry', basis: '業界推估：其餘保健與保養品合計，葡眾未公開細項結構。' }
+      ],
+      star: '康爾喜/康貝兒乳酸菌（核心支柱）',
+      note: '2023年新推貓用益生菌（奇芮）及軟糖型保健品，積極拓展品類',
+      star_detail: '康爾喜/康貝兒乳酸菌系列是葡眾的核心支柱，背靠母公司葡萄王生技的研發與生產能量。益生菌品類消費頻次高、回購黏著強，是葡眾穩守百億的關鍵。',
+      positioning: '保健食品為核心（益生菌領導者）',
+      analysis: '葡眾的最大產品優勢是「葡萄王生技」垂直整合——研發、製造、品牌一條龍，公信力遠勝代工品牌。近年積極延伸品類（寵物益生菌、保健軟糖），展現從單一強項擴張的企圖心，但主力仍集中在保健食品，美妝個護著墨少。',
+      vs_avon: '葡眾在保健食品的本土信任度極高，是雅芳保健線的強勁本土對手。但葡眾在美妝、個人護理幾乎空白，這正是雅芳的傳統強項——雅芳應守住美妝個護優勢，避免在純保健品正面對撞。'
+    },
+    system: {
+      type: '多層次傳銷',
+      join_fee: '入會費合理',
+      reward: [
+        { name: '會員消費回饋', pct: '官方未公開', logic: '會員以優惠價購買葡萄王生技產品，並依消費累積享回饋。', condition: '成為葡眾會員即享，採會員制非投資制。', tier: '所有會員', source: 'na' },
+        { name: '推薦／推廣獎金', pct: '業界推估', logic: '依推薦新會員及其消費業績計算推廣獎金。', condition: '需實際推薦並維持個人消費資格。', tier: '官方未公開明確級距', source: 'industry' },
+        { name: '組織差額獎金', pct: '業界推估', logic: '上下線階級間的獎金％差額，由上線領取差額部分。', condition: '下線業績達標後，依階級差計算。', tier: '依組織階級晉升（葡眾未公開完整級距表）', source: 'na' }
+      ],
+      exit: '標準退貨政策',
+      feature: '葡萄王生技研發製造後盾；馬來西亞市場拓展中；葡眾聯名卡增強品牌黏著',
+      system_pros: ['母公司生技背書，產品力支撐制度穩定', '會員消費回饋模式黏著度高', '本土最大規模，組織根基深厚'],
+      system_cons: ['對外資訊揭露有限，制度透明度偏低', '品類集中保健，跨品類獎金空間小', '海外擴張剛起步，制度國際化未驗證']
+    },
+    strengths: ['台灣本土最大直銷公司', '葡萄王生技研發背書，產品公信力強', '益生菌品類市場黏著度高', '2024年反彈成長'],
+    weaknesses: ['主力品類集中在保健/益生菌', '電商時代品類擴展速度偏慢', '對外揭露資訊有限'],
+    opportunities: ['寵物保健品市場快速成長', '馬來西亞海外市場首站', '保健食品零食化趨勢（軟糖型）'],
+    threat: '電商平台同類益生菌產品競價激烈；疫情後健康意識回落影響銷售；新興本土競品崛起（八馬、天麗）。'
+  },
+  {
+    id: 3, rank: 4, name: '八馬', en: 'Total Swiss', type: 'local', origin: '台灣',
+    color: '#ECE08B', initials: 'TS',
+    founded_tw: 2010,
+    tagline: '植物性營養的跨國黑馬，連續十年成長的本土實力派',
+    essence: '低調卻持續成長的本土實力派。八馬以fit solution細胞營養完全素為核心，用「植物性、全素」的科學保健訴求建立差異化，並把組織延伸到亞洲13國市場。連續十年成長、2024年衝破90億首進前三強，它證明了精準定位＋跨國佈局，本土品牌也能走得又穩又遠。',
+    revenue: { 2022: 68.7, 2023: 74.5, 2024: 91 },
+    rev_delta: '+22.1%', rev_trend: 'up',
+    rev_note: '2024年首次進入前3強，成長最亮眼的本土公司',
+    members: { 2022: '未公開', 2023: '未公開', 2024: '未公開' },
+    members_trend: 'fl',
+    members_note: '八馬不公開直銷商人數，但以亞洲13國跨境經營規模持續擴大，台灣設有18個實體據點。',
+    products: {
+      count: '20+項',
+      lines: [
+        { name: 'fit solution細胞營養完全素', pct: '約 70%', source: 'industry', basis: '業界推估：細胞營養素為八馬核心主力，植物性訴求明確，估佔多數營收。' },
+        { name: '植物性保健品', pct: '約 20%', source: 'industry', basis: '業界推估：延伸植物性產品線，估佔約兩成。' },
+        { name: '功能性食品', pct: '約 10%', source: 'industry', basis: '業界推估：其他功能性食品，營收貢獻較小。' }
+      ],
+      star: 'fit solution細胞營養完全素（核心主力）',
+      note: '以植物性/全素定位為差異化，亞洲13國市場均有據點',
+      star_detail: 'fit solution細胞營養完全素系列是八馬的核心，以「植物性／全素」為差異化訴求，搭配科學營養概念，契合近年健康飲食趨勢，支撐其連續10年成長。',
+      positioning: '植物性細胞營養（科學保健定位）',
+      analysis: '八馬以「植物性＋細胞營養」的科學訴求建立差異化，產品線雖精簡（20+項）但定位清晰。亞洲13國的跨境佈局讓產品有規模化生產與市場分散的優勢，2024年衝破90億顯示此聚焦策略奏效，但品類窄也限制了交叉銷售。',
+      vs_avon: '八馬的植物性保健定位與雅芳重疊度不高，但其快速成長與跨國模式值得雅芳借鏡。雅芳可觀察其如何用單一強訴求（全素）打入年輕健康族群，作為產品故事行銷的參考。'
+    },
+    system: {
+      type: '多層次傳銷（跨國組織型）',
+      join_fee: '標準入會費',
+      reward: [
+        { name: '零售業績獎金', pct: '官方未公開', logic: '依個人銷售fit solution等產品的業績計算。', condition: '個人購貨達基本門檻。', tier: '所有直銷商', source: 'na' },
+        { name: '組織推薦獎金', pct: '業界推估', logic: '依推薦組織的整體業績累積計算，跨13國市場合併計算為其特色。', condition: '需建立並維持推薦組織。', tier: '官方未公開明確級距', source: 'industry' },
+        { name: '跨國市場加成', pct: '非固定％', logic: '八馬於亞洲13國市場運作，組織橫跨多國時業績可合併計算放大獎金基數。', condition: '組織需延伸至多個市場。', tier: '跨國經營者專屬優勢', source: 'na' }
+      ],
+      exit: '標準退貨政策',
+      feature: '連續10年成長；亞洲13國市場佈局；台灣18據點實體支撐',
+      system_pros: ['跨國組織制度，市場風險分散', '植物性訴求明確，直銷商故事好說', '連續10年成長，制度穩定性獲驗證'],
+      system_cons: ['產品線窄，獎金來源相對單一', '品牌知名度低於前三強', '直銷商人數未公開，組織規模難評估']
+    },
+    strengths: ['連續10年成長，2024年衝破90億', '亞洲13國跨境佈局，風險分散', '植物性訴求契合健康趨勢', '實體據點18處，服務觸及廣'],
+    weaknesses: ['產品線相對精簡', '品牌知名度低於安麗、葡眾', '未公開直銷商人數，透明度不足'],
+    opportunities: ['全球植物性飲食趨勢持續成長', '亞太市場進一步擴張', '細胞營養素科學背書可深化'],
+    threat: '科學保健訴求需持續投入研發；競品在植物性市場跟進；跨境市場法規風險。'
+  },
+  {
+    id: 4, rank: 5, name: '天麗生技', en: 'Tenlead Biotech', type: 'local', origin: '台灣',
+    color: '#DB2654', initials: 'TL',
+    founded_tw: 2013,
+    tagline: '醫美等級的安心保養專家，用SGS驗證贏得女性信任',
+    essence: '靠「安心感」突圍的本土保養黑馬。天麗主打醫美等級保養品，每項產品通過SGS檢驗，精準回應消費者對直銷保養品的信任疑慮。獎金結構透明（60%回饋直銷商），2021–2023三連跳成長一度封為「戰神」。它的故事是：在保養紅海中，把「可驗證的安心」做成核心競爭力。',
+    revenue: { 2022: 55, 2023: 65, 2024: 65 },
+    rev_delta: '持平 0%', rev_trend: 'fl',
+    rev_note: '2022–2023連續高速成長，2024年守住65億',
+    members: { 2022: '未公開', 2023: '未公開', 2024: '未公開' },
+    members_trend: 'fl',
+    members_note: '天麗以多層次會員制度運作，設有不同等級（需符合個人業績與團隊業績條件），精確人數未公開。',
+    products: {
+      count: '30–40項',
+      lines: [
+        { name: '醫美等級保養品', pct: '約 60%', source: 'industry', basis: '業界推估：醫美等級保養為天麗主體，估佔六成左右營收。' },
+        { name: '美白系列', pct: '約 18%', source: 'industry', basis: '業界推估：美白為女性客群熱門品類，估佔近兩成。' },
+        { name: '抗老保養', pct: '約 14%', source: 'industry', basis: '業界推估：抗老保養線穩定貢獻。' },
+        { name: '防護系列', pct: '約 8%', source: 'industry', basis: '業界推估：防曬防護等輔助品類，佔比較小。' }
+      ],
+      star: '醫美等級保養品（SGS全驗證）',
+      note: '每項產品通過SGS檢驗；主打消費者安心感，非單一明星商品策略',
+      star_detail: '天麗主打醫美等級保養品，每項產品通過SGS檢驗，以「安心、可驗證」建立消費信任。非單一爆品策略，而是用整體保養線經營女性客群。',
+      positioning: '醫美等級保養（安心驗證訴求）',
+      analysis: '天麗的產品力建立在「SGS全驗證」的信任機制上，這對保養品直銷尤其重要。2021–2023的三連跳成長證明醫美等級訴求有效，但2024年成長停滯，顯示在缺乏明星爆品的情況下，需要新的產品話題來重啟動能。',
+      vs_avon: '天麗是雅芳在美妝保養線的直接本土對手，且其SGS驗證訴求精準打中消費者對直銷保養品的信任疑慮。雅芳需強化自身的安全認證與成分透明度，並善用國際品牌的研發背書來區隔。'
+    },
+    system: {
+      type: '多層次傳銷',
+      join_fee: '入會費NT$1,000；年續約NT$500',
+      reward: [
+        { name: '業績獎金', pct: '40%', logic: '含「直接獎金」與「差額獎金」兩部分，依個人及組織業績計算，是天麗回饋比例最高的主體獎金。', condition: '個人每年需消費達 10,000 PV 維持資格；當月業績決定落點。', tier: '依個人＋組織業績階級累進', source: 'official' },
+        { name: '輔導獎金', pct: '18%', logic: '就所輔導下線組織的業績領取輔導獎金，獎勵組織育成。', condition: '需育成並輔導下線達到對應階級。', tier: '達輔導資格之經銷商', source: 'official' },
+        { name: '全國分紅', pct: '2%', logic: '公司提撥全國總業績2%，由達標的高階經銷商共同分配。', condition: '需達公司規定之高階分紅資格。', tier: '高階經銷商專屬', source: 'official' }
+      ],
+      exit: '標準退貨政策',
+      feature: '三大獎金共60%回饋直銷商；每人每年消費門檻10,000 PV',
+      system_pros: ['獎金結構透明（60%回饋直銷商）', '三大獎金設計層次清楚', 'SGS驗證強化產品銷售信心'],
+      system_cons: ['年消費門檻10,000 PV可能造成會員壓力', '入會費＋年費雙重門檻', '高速成長後動能停滯，制度紅利待重啟']
+    },
+    strengths: ['2021–2023業績三連跳（37.5%→18.2%）', 'SGS全驗證強化消費信任', '獎金結構透明（60%回饋）', '本土保養品直銷黑馬'],
+    weaknesses: ['2024年成長停滯，高速期後動能待觀察', '年消費門檻可能造成會員負擔', '品牌知名度仍遜於國際競品'],
+    opportunities: ['醫美保養市場需求持續成長', '年輕女性消費族群深耕', '數位社群推廣可進一步擴大觸及'],
+    threat: '大型電商平台同類保養品競價；消費者對直銷保養品信任度需持續維護；國際品牌競爭加劇。'
+  },
+  {
+    id: 5, rank: 6, name: '賀寶芙', en: 'Herbalife', type: 'foreign', origin: '美國',
+    color: '#893955', initials: 'HB',
+    founded_tw: 1995,
+    tagline: '全球體重管理之王，把營養變成一種社群生活方式',
+    essence: '把產品場景化的全球品牌。賀寶芙以代餐奶昔聞名全球，獨創「營養俱樂部」線下社群模式，將健康營養融入運動、聚會等生活場景，而非單純推銷。品牌訴求年輕化、消費者信任度高，但高度集中於體重管理品類，也讓它在代餐市場需求波動時承壓——它擅長的是「社群經營」，而不只是賣產品。',
+    revenue: { 2022: 48, 2023: 48, 2024: 45 },
+    rev_delta: '-6.2%', rev_trend: 'dn',
+    rev_note: '2024年跌出前5大，全球亞太區唯一成長區域',
+    members: { 2022: '未公開', 2023: '未公開', 2024: '未公開' },
+    members_trend: 'fl',
+    members_note: '賀寶芙透過「營養俱樂部」模式聚集會員，實際直銷商人數未公開。近年積極訴求品牌年輕化。',
+    products: {
+      count: '50+項（台灣精選）',
+      lines: [
+        { name: '代餐奶昔（體重管理）', pct: '約 65%', source: 'industry', basis: '業界推估：代餐奶昔為賀寶芙全球招牌品類，估佔台灣營收逾六成。' },
+        { name: '運動營養', pct: '約 18%', source: 'industry', basis: '業界推估：搭配健身場景的運動營養品，估佔近兩成。' },
+        { name: '個人護理', pct: '約 10%', source: 'industry', basis: '業界推估：個人護理輔助線。' },
+        { name: '植物性飲料', pct: '約 7%', source: 'industry', basis: '業界推估：花草茶等飲品，營收佔比較小。' }
+      ],
+      star: '代餐奶昔系列（全球最知名）',
+      note: '全球100+項，台灣精選約50+；90天內解約可全額退款入會費',
+      star_detail: '代餐奶昔是賀寶芙全球最知名的明星品類，搭配「營養俱樂部」線下社群模式銷售。體重管理定位清晰，但近年消費者對代餐的認知已改變，品類熱度面臨考驗。',
+      positioning: '體重管理（代餐＋運動營養）',
+      analysis: '賀寶芙的產品高度集中在體重管理，代餐奶昔是核心。其獨特的「營養俱樂部」模式把產品消費場景化（線下社群、運動健身），這是產品＋通路的整合創新。但品類過度集中，當代餐市場需求波動時，整體業績便承壓（2024年衰退）。',
+      vs_avon: '賀寶芙與雅芳的產品重疊度低（前者專注代餐／後者美妝個護為主），直接競爭有限。但其「營養俱樂部」場景化銷售模式，是雅芳可借鏡的社群經營思路——把產品融入生活場景，而非單純推銷。'
+    },
+    system: {
+      type: '多層次傳銷（營養俱樂部驅動）',
+      join_fee: '健康事業會員費（90天退費保障）',
+      reward: [
+        { name: '零售利潤', pct: '25% – 50%', logic: '會員以折扣價進貨、建議售價零售，折扣隨累積採購量提升（25%起，最高達50%）。', condition: '新會員起25%；採購累積達一定銷售量後折扣升級。', tier: '監督（Supervisor）資格可達50%折扣', source: 'semi' },
+        { name: '批發利潤（差額）', pct: '依折扣差', logic: '上線以較高折扣（如50%）供貨給較低折扣下線，賺取折扣價差。', condition: '須先達到較高折扣資格並建立下線。', tier: '監督以上', source: 'semi' },
+        { name: '權利金（Royalty Override）', pct: '最高 5%', logic: '就下線3個層級的組織業績領取權利金。', condition: '須達「監督」資格並維持團隊業績。', tier: '監督（Supervisor）以上', source: 'official' },
+        { name: '生產紅利／全球獎銜', pct: '最高 7%', logic: '達世界團隊、GET團隊等更高階獎銜後，可額外領取生產紅利。', condition: '須達TAB Team各級資格與業績門檻。', tier: '世界團隊 → GET → 百萬／總裁團隊', source: 'semi' }
+      ],
+      exit: '90天內解約全額退款；12個月內未開封產品可退',
+      feature: '營養俱樂部線下社群模式；訴求年輕化；融入運動健身場景',
+      system_pros: ['營養俱樂部模式創造線下黏著場景', '90天退費保障降低入會風險', '全球品牌背書，消費者信任度高'],
+      system_cons: ['品類集中體重管理，需求波動大', '全球業績下滑影響台灣資源', '俱樂部模式高度依賴線下，數位轉型挑戰']
+    },
+    strengths: ['全球品牌知名度高，消費者信任度強', '代餐品類定位清晰', '90天退費保障降低入會風險', '亞太區2023年仍成長5%'],
+    weaknesses: ['2024年台灣業績衰退', '全球多市場下滑', '品類集中在體重管理，消費者需求波動'],
+    opportunities: ['運動健身文化持續成長', '年輕族群健康意識提升', '個人化營養計畫需求'],
+    threat: '健身補給品電商競爭激烈；代餐品類市場認知已改變；全球公司財務壓力影響台灣資源配置。'
+  },
+  {
+    id: 6, rank: 7, name: '全美世界', en: 'BWL', type: 'foreign', origin: '美國',
+    color: '#0DACBF', initials: 'BW',
+    founded_tw: 2006,
+    tagline: '直銷業最年輕的一群人，用美容與活力搶攻Z世代',
+    essence: '台灣前十大中最「年輕」的直銷公司。全美世界以美容保養品為主力，35歲以下會員佔比最高，2017年更下調分紅門檻讓低階直銷商也能參與。年輕會員帶來創意與行動力，是它最大的潛能，但年輕客群購買力有限、易被自媒體創業分流，如何把「年輕」變成「變現」，是它的核心課題。',
+    revenue: { 2022: 34.6, 2023: 38.5, 2024: 31.5 },
+    rev_delta: '-18.2%', rev_trend: 'dn',
+    rev_note: '2023年反彈後2024年大幅衰退',
+    members: { 2022: '年輕族群為主', 2023: '35歲以下偏多', 2024: '未公開' },
+    members_trend: 'fl',
+    members_note: '全美世界是台灣前10大中，35歲以下會員佔比最高的直銷公司，被視為年輕化策略的代表案例。',
+    products: {
+      count: '30+項',
+      lines: [
+        { name: '美容保養品（主力）', pct: '約 70%', source: 'industry', basis: '業界推估：美容保養為全美世界核心，年輕化定位，估佔多數營收。' },
+        { name: '彩妝', pct: '約 18%', source: 'industry', basis: '業界推估：彩妝切中年輕客群，估佔近兩成。' },
+        { name: '保健食品', pct: '約 12%', source: 'industry', basis: '業界推估：保健食品為輔助線。' }
+      ],
+      star: '美容保養品系列',
+      note: '以美容保養為核心，訴求年輕族群，年輕會員的創意和行動力是品牌注入活力的關鍵',
+      star_detail: '全美世界以美容保養品為主力，訴求年輕族群。產品搭配其年輕化品牌策略，是台灣前10大中35歲以下會員佔比最高的公司，產品調性偏向時尚活力。',
+      positioning: '年輕化美容保養',
+      analysis: '全美世界的產品策略與其「年輕會員」定位高度綁定，美容保養品搭配時尚行銷打入年輕市場。優點是切中年輕世代審美，缺點是年輕客群購買力有限、客單價偏低，加上2024年業績大幅衰退18%，顯示年輕化策略的變現效率仍待提升。',
+      vs_avon: '全美世界與雅芳在美容保養線正面競爭，且更積極搶攻年輕族群。雅芳可發揮品牌歷史與產品成熟度優勢，鎖定有穩定購買力的25–45歲女性，避開與其在低客單年輕市場的消耗戰。'
+    },
+    system: {
+      type: '多層次傳銷',
+      join_fee: '標準入會費',
+      reward: [
+        { name: '直接推薦分紅', pct: '官方未公開', logic: '2017制度改革後，推薦分紅領取資格門檻往下調整，讓低階直銷商也能領取。', condition: '門檻較改革前降低，低階即可享有部分分紅。', tier: '改革後擴及低階直銷商', source: 'na' },
+        { name: '組織差額獎金', pct: '業界推估', logic: '依上下線階級％差額計算。', condition: '下線業績達標後依階級差領取。', tier: '依組織階級（官方未公開完整級距）', source: 'industry' },
+        { name: '系統教育加成', pct: '非獎金％', logic: '強化系統教育與業績目標達標方法，屬組織培力而非直接分潤。', condition: '參與系統教育體系。', tier: '非百分比制度', source: 'na' }
+      ],
+      exit: '標準退貨政策',
+      feature: '2017年制度改革：推薦分紅資格往下調整，低階直銷商也能獲獎勵；強化系統教育',
+      system_pros: ['2017制度改革降低分紅門檻，擴大參與', '系統教育體系完整', '年輕會員行動力與創意強'],
+      system_cons: ['年輕會員購買力低，客單價偏低', '2024業績衰退顯示組織動能下滑', '年輕族群易被自媒體創業分流']
+    },
+    strengths: ['年輕會員比例高，創新活力強', '制度改革後擴大參與門檻', '美容保養品類市場需求穩定'],
+    weaknesses: ['2024年業績大幅衰退18%', '年輕會員口袋深度不足，購買力有限', '品牌聲量相對低'],
+    opportunities: ['年輕族群成熟後購買力提升', '美容保養OMO渠道整合', '社群媒體行銷效益'],
+    threat: '年輕會員更容易被自媒體創業、微商等低門檻機會吸引流失；2024年業績衰退顯示組織動能下滑。'
+  },
+  {
+    id: 7, rank: 8, name: '艾多美', en: 'Atomy', type: 'foreign', origin: '韓國',
+    color: '#0C421E', initials: 'AT',
+    founded_tw: 2014,
+    tagline: '直銷界的會員制賣場，用絕對低價把消費變成收入',
+    essence: '顛覆傳統直銷邏輯的韓系玩家。艾多美主打GSGS策略（絕對高品質×絕對低價位），工廠直送、無低消、免年費、0投資0風險，把直銷變成「會員制購物」。400+全品類、全球23國通用會籍，2024年更全面線上化。它的魅力是「沒有門檻」，但低門檻也意味低黏著——它真正的對手其實是蝦皮與momo。',
+    revenue: { 2022: 38, 2023: 31, 2024: 31 },
+    rev_delta: '持平 0%', rev_trend: 'fl',
+    rev_note: '2022年下滑後，2023–2024持平，AI化升級中',
+    members: { 2022: '未公開', 2023: '未公開', 2024: '未公開' },
+    members_trend: 'fl',
+    members_note: '艾多美台灣2014年進入，會員免費加入（工本費NT$50），全球23國通用會籍。2024年啟動線上加入機制。',
+    products: {
+      count: '400+項（全球）',
+      lines: [
+        { name: '日用品', pct: '約 35%', source: 'industry', basis: '業界推估：艾多美以賣場化全品類運作，日用消耗品為高頻主力，估佔最大宗。' },
+        { name: '美容保養品', pct: '約 30%', source: 'industry', basis: '業界推估：保養品為高毛利重點品類，估佔約三成。' },
+        { name: '健康食品', pct: '約 20%', source: 'industry', basis: '業界推估：保健食品穩定貢獻。' },
+        { name: '零食飲料', pct: '約 10%', source: 'industry', basis: '業界推估：零食飲品增加消費頻次但客單低。' },
+        { name: '寵物用品', pct: '約 5%', source: 'industry', basis: '業界推估：寵物線為延伸品類，佔比較小。' }
+      ],
+      star: 'GSGS策略（絕對高品質×絕對低價位）',
+      note: '工廠直送省去中間成本；無低消限制；除食品外30天滿意保證',
+      star_detail: '艾多美無單一明星商品，而是以「GSGS策略」（絕對高品質×絕對低價位）的整體商品矩陣取勝。工廠直送省去中間成本，400+全球品類涵蓋日用、美妝、保健、零食。',
+      positioning: '消費者導向（高CP值全品類）',
+      analysis: '艾多美的產品邏輯是「賣場化」——用400+品類＋工廠直送低價，把直銷變成「會員制購物」。優點是入門零阻力、品類齊全；缺點是低價低毛利也意味對直銷商的事業激勵弱，且直接與蝦皮、momo等電商賣場競爭便利性。',
+      vs_avon: '艾多美的低價全品類模式對雅芳是不同維度的威脅——它用「省錢消費」吸引價格敏感客群。雅芳難在價格戰取勝，應強化品牌體驗、產品專業性與顧問式服務，走差異化而非低價路線。'
+    },
+    system: {
+      type: '多層次傳銷（消費者導向）',
+      join_fee: '免費（工本費NT$50）',
+      reward: [
+        { name: '購物返利點數', pct: '官方未公開', logic: '會員消費累積PV點數，依當週業績結算可兌換現金回饋（點數兌現金為其特色）。', condition: '消費即累積，無低消門檻，免年費。', tier: '所有會員', source: 'na' },
+        { name: '推薦／後援獎金', pct: '業界推估', logic: '艾多美採後援式（Binary/後勁）制度，依組織左右業績平衡每週結算獎金。', condition: '需推薦會員並累積組織業績。', tier: '依Sales Master各級獎銜', source: 'industry' },
+        { name: '組織差額獎金', pct: '業界推估', logic: '達不同銷售大師（Sales Master）階級者，依階級差領取組織獎金。', condition: '晉升各級銷售大師獎銜。', tier: '銷售大師 → 鑽石大師 …（依官方獎銜表）', source: 'na' }
+      ],
+      exit: '除食品外30天滿意保證全額退款',
+      feature: '0投資0風險訴求；全球23國通用會籍；2024年啟動全線上加入會員',
+      system_pros: ['0投資0風險，入會門檻最低', '全球23國通用會籍，適合跨境', '購物返利現金化，消費誘因直接'],
+      system_cons: ['低門檻＝低黏著，組織忠誠度弱', '低毛利使事業型獎金吸引力有限', '與電商賣場便利性正面競爭']
+    },
+    strengths: ['0投資0風險，加入門檻最低', '400+全球產品線，消費多樣性高', '全球23國通用，適合海外族群', '2024年AI化升級加速數位轉型'],
+    weaknesses: ['2022–2024業績整體下滑後停滯', '低門檻也意味低黏著度', '對直銷商的事業激勵感相對弱'],
+    opportunities: ['線上加入機制降低拓展摩擦', '年輕世代消費者導向偏好', '日韓美妝保養熱度持續'],
+    threat: '大型電商平台（蝦皮、momo）以相近價格提供更便捷購物體驗；低門檻策略難以建立高忠誠組織。'
+  },
+  {
+    id: 8, rank: 9, name: '如新', en: 'Nu Skin', type: 'foreign', origin: '美國',
+    color: '#893955', initials: 'NS',
+    founded_tw: 1992,
+    tagline: '科技抗老的高端玩家，用基因敘事與儀器創造溢價',
+    essence: '靠「科技敘事」站穩高端的美商品牌。如新以ageLOC基因抗老科技與高單價美容儀器，建立專業、精緻的高端形象，儀器更帶來耗材回購的硬體黏著。近年大刀闊斧改革制度——「分享連結即獲獎金」，成功吸引斜槓族與準退休族。它正在示範：老牌直銷如何用低摩擦的分潤設計，搭上自媒體時代的順風車。',
+    revenue: { 2022: 31.5, 2023: 32.2, 2024: 28.5 },
+    rev_delta: '-11.5%', rev_trend: 'dn',
+    rev_note: '2023年台灣一枝獨秀成長，2024年回落',
+    members: { 2022: '以創業型為主', 2023: '兼職族群增加', 2024: '準退休族群擴大' },
+    members_trend: 'up',
+    members_note: '如新近兩年透過「分享連結獎金」制度改革，成功吸引斜槓族和準退休族進場，新進族群比例提升。',
+    products: {
+      count: '200+項',
+      lines: [
+        { name: '保養品（ageLOC科技）', pct: '約 50%', source: 'industry', basis: '業界推估：ageLOC科技保養為如新核心，高客單高毛利，估佔半數營收。' },
+        { name: '美容儀器', pct: '約 25%', source: 'industry', basis: '業界推估：美容儀器高單價並帶動耗材回購，估佔約四分之一。' },
+        { name: '健康食品', pct: '約 18%', source: 'industry', basis: '業界推估：保健食品線穩定貢獻。' },
+        { name: '個人護理', pct: '約 7%', source: 'industry', basis: '業界推估：個人護理輔助品類，佔比較小。' }
+      ],
+      star: 'ageLOC系列（基因科技保養）',
+      note: '全球53地區，強調「100%對皮膚有益成分」；美容儀器為高客單差異化',
+      star_detail: 'ageLOC系列是如新的科技明星線，主打基因抗老科技，搭配高客單的美容儀器，建立「科技保養」的高端差異化形象，是其產品溢價的核心來源。',
+      positioning: '科技抗老保養（高端＋儀器）',
+      analysis: '如新的產品力來自「科技敘事」——ageLOC基因抗老＋美容儀器，建立高端、專業的形象，支撐高客單與高毛利。美容儀器更創造硬體黏著（耗材回購）。但高端定位也意味入門門檻高，需要制度改革（分享連結獎金）來降低新人參與摩擦。',
+      vs_avon: '如新的科技保養＋儀器模式是雅芳美妝線需正視的高端對手。雅芳若主攻中端大眾市場，可與如新形成區隔；但如新「分享連結」的低摩擦獎金模式，正是雅芳數位轉型可借鏡的關鍵設計。'
+      },
+    system: {
+      type: '多層次傳銷',
+      join_fee: '入會費（制度改革後降低門檻）',
+      reward: [
+        { name: '分享連結獎金（新制）', pct: '官方未公開', logic: '2022–2023制度改革核心：會員透過分享連結，朋友經推薦購買即獲分享獎金，無須建立傳統組織。', condition: '僅需為會員並產生分享成交，門檻極低。', tier: '所有會員（改革重點吸引兼職族）', source: 'na' },
+        { name: '零售利潤', pct: '業界推估', logic: '以批發價進貨、零售價賣出之價差。', condition: '會員資格即享。', tier: '所有會員', source: 'industry' },
+        { name: '推薦獎金', pct: '業界推估', logic: '依推薦會員之業績計算。', condition: '需實際推薦並維持資格。', tier: '依品牌代表各級獎銜', source: 'industry' },
+        { name: '組織差額獎金', pct: '業界推估', logic: '上下線階級％差額。', condition: '下線達標後依階級差領取。', tier: '依「品牌代表」晉升階級（官方未公開完整級距）', source: 'na' }
+      ],
+      exit: '標準退貨政策',
+      feature: '2022–2023制度大改革：分享連結即可獲獎金，吸引兼職族；全球最大規模制度變革中',
+      system_pros: ['分享連結獎金低摩擦，契合自媒體時代', '美容儀器創造耗材回購黏著', '成功吸引兼職族與準退休族新血'],
+      system_cons: ['高端產品入門門檻高', '改革紅利能否持續尚待驗證', '全球財務壓力影響台灣資源配置']
+    },
+    strengths: ['ageLOC科技系列具明顯差異化', '制度改革成功擴大新進族群', '美容儀器提升客單價與黏著度', '全球30年來最大制度變革進行中'],
+    weaknesses: ['2024年業績回落，改革紅利是否持續待觀察', '全球多市場下滑影響資源', '高階產品線入門門檻高'],
+    opportunities: ['準退休族群龐大且購買力強', '科技保養訴求在高端市場受歡迎', '分享連結低摩擦模式契合自媒體時代'],
+    threat: '全球公司財務壓力影響台灣策略資源；美容儀器市場競爭加劇；制度改革後能否維持業績成長仍是關鍵。'
+  },
+  {
+    id: 9, rank: 10, name: '生麗國際', en: 'SL International', type: 'local', origin: '台灣',
+    color: '#0DACBF', initials: 'SL',
+    founded_tw: 2005,
+    tagline: '防曬專精的認證控，用SNQ四連霸打一場精準戰',
+    essence: '2024年首進前十大的防曬專家。生麗把資源集中在「防曬」這個單一強項，招牌6A高效鎖水防曬霜連續四年拿下SNQ國家品質標章，抗藍光訴求更精準對接3C數位族群，並以數位社群行銷吸引年輕人、布局南向市場。定位清晰、認證硬，但品類過度集中也讓它在日韓防曬電商夾擊下面臨成長考驗。',
+    revenue: { 2022: 22, 2023: 22, 2024: 20.2 },
+    rev_delta: '-9.8%', rev_trend: 'dn',
+    rev_note: '2024年首次進入前10大，但業績微幅下滑',
+    members: { 2022: '未公開', 2023: '未公開', 2024: '未公開' },
+    members_trend: 'fl',
+    members_note: '生麗以數位社群推廣吸引年輕族群，強化經銷商教育與獎勵機制，精確人數未公開。',
+    products: {
+      count: '20+項',
+      lines: [
+        { name: '防曬系列（6A高效鎖水防曬霜）', pct: '約 60%', source: 'industry', basis: '業界推估：防曬為生麗招牌，SNQ四連霸明星商品，估佔六成左右營收。' },
+        { name: '抗藍光保養', pct: '約 25%', source: 'industry', basis: '業界推估：抗藍光對應數位族群，成長品類，估佔約四分之一。' },
+        { name: '美白保養', pct: '約 15%', source: 'industry', basis: '業界推估：美白保養線輔助貢獻。' }
+      ],
+      star: '6A高效鎖水防曬霜（SNQ認證連續4年）',
+      note: '防曬品類深耕，SNQ國家品質標章背書；抗藍光訴求精準對應3C使用族群',
+      star_detail: '6A高效鎖水防曬霜是生麗的招牌，連續4年獲SNQ國家品質標章。以防曬為核心切入點，搭配抗藍光訴求對應3C使用族群，定位精準但品類集中。',
+      positioning: '防曬專精（SNQ認證背書）',
+      analysis: '生麗以「防曬」單一強項切入，6A防曬霜的SNQ四連霸是其最強信任資產，抗藍光訴求更精準對接數位生活場景。優點是品類定位清晰、易記憶；缺點是過度集中防曬保養，品類擴展有限，且面臨日韓防曬品的電商夾擊（2024年微幅下滑）。',
+      vs_avon: '生麗的防曬專精與雅芳的全品類美妝形成對比。雅芳可發揮產品廣度優勢，提供防曬以外的完整保養方案；同時觀察生麗如何用單一品類＋認證標章建立信任，作為產品背書策略的參考。'
+    },
+    system: {
+      type: '多層次傳銷',
+      join_fee: '標準入會費',
+      reward: [
+        { name: '業績獎金', pct: '官方未公開', logic: '依個人銷售防曬／保養產品之業績計算。', condition: '個人購貨達基本門檻。', tier: '所有經銷商', source: 'na' },
+        { name: '推薦獎金', pct: '業界推估', logic: '依推薦新經銷商及其業績計算。', condition: '需實際推薦並維持資格。', tier: '官方未公開明確級距', source: 'industry' },
+        { name: '組織差額獎金', pct: '業界推估', logic: '上下線階級％差額，強化經銷商育成。', condition: '下線達標後依階級差領取。', tier: '依組織階級（生麗未公開完整級距表）', source: 'na' }
+      ],
+      exit: '標準退貨政策',
+      feature: '2024年首進前10大；積極布局亞太南向市場；數位社群行銷為主要推廣工具',
+      system_pros: ['SNQ四連霸，產品公信力強', '數位社群行銷契合年輕族群', '南向市場積極布局，成長想像空間'],
+      system_cons: ['品類過度集中防曬，獎金來源窄', '品牌規模小，資源相對有限', '2024業績下滑，剛進前10即面臨考驗']
+    },
+    strengths: ['SNQ認證4連霸，品質公信力強', '防曬品類深耕，市場定位清晰', '數位社群行銷年輕化', '亞太南向市場積極布局'],
+    weaknesses: ['2024年業績微幅下滑', '產品線集中在防曬/保養，品類擴展有限', '品牌規模仍相對小'],
+    opportunities: ['戶外活動文化盛行帶動防曬需求', '亞太南向市場防曬意識提升', '抗藍光品類切入數位生活場景'],
+    threat: '電商平台防曬品競爭激烈（日韓品牌大量進入）；品類過度集中風險高；大型競品資源優勢壓制。'
+  }
+];
+
+let currentCompany = 0;
+let currentTab = 'P';
+let chartInstances = {};
+
+function destroyChart(id) {
+  if (chartInstances[id]) {
+    chartInstances[id].destroy();
+    delete chartInstances[id];
+  }
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = `<div class="sidebar-label">選擇公司</div>` +
+    COMPANIES.map(c => `
+      <button class="company-btn ${c.id === currentCompany ? 'active' : ''}" onclick="selectCompany(${c.id})">
+        <span class="rank-num">${c.rank}</span>
+        <span>${c.name}</span>
+        <span class="co-tag ${c.type === 'local' ? 'tag-local' : 'tag-foreign'}">${c.type === 'local' ? '本土' : '外商'}</span>
+      </button>
+    `).join('');
+}
+
+function selectCompany(id) {
+  currentCompany = id;
+  currentTab = 'P';
+  destroyChart('revenueChart');
+  destroyChart('peopleChart');
+  renderSidebar();
+  renderMain();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.paw-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  document.getElementById(`panel-${tab}`).classList.add('active');
+  if (tab === 'P') setTimeout(() => renderRevenueChart(), 50);
+  if (tab === 'A') setTimeout(() => renderPeopleChart(), 50);
+}
+
+function trendClass(t) { return t === 'up' ? 'up' : t === 'dn' ? 'dn' : 'fl'; }
+function trendArrow(t) { return t === 'up' ? '▲' : t === 'dn' ? '▼' : '—'; }
+
+function toggleReward(key) {
+  const el = document.getElementById('rw-' + key);
+  if (el) el.classList.toggle('open');
+}
+function toggleLine(key) {
+  const el = document.getElementById('pl-' + key);
+  if (el) el.classList.toggle('open');
+}
+function pctWidth(pctStr) {
+  const m = String(pctStr).match(/(\d+(?:\.\d+)?)/);
+  if (!m) return 0;
+  return Math.min(100, parseFloat(m[1]));
+}
+function srcClass(s) {
+  return { official: 'src-official', semi: 'src-semi', industry: 'src-industry', na: 'src-na' }[s] || 'src-na';
+}
+function srcLabel(s) {
+  return {
+    official: '✓ 官方公開資料',
+    semi: '◑ 官網／半公開推估',
+    industry: '◐ 業界推估',
+    na: '○ 官方未公開明確％數'
+  }[s] || '○ 官方未公開';
+}
+function pctColor(s, fallback) {
+  if (s === 'na' || s === 'industry') return 'var(--muted)';
+  return fallback;
+}
+
+function renderMain() {
+  const c = COMPANIES[currentCompany];
+  const iconBg = c.color + '22';
+  const main = document.getElementById('main');
+
+  main.innerHTML = `
+    <div class="company-hero">
+      <div class="hero-top">
+        <div class="hero-icon" style="background:${iconBg}; color:${c.color};">${c.initials}</div>
+        <div style="flex:1">
+          <div class="hero-name">${c.name}
+            <span class="trend-big ${c.rev_trend}">${trendArrow(c.rev_trend)} ${c.rev_delta}</span>
+          </div>
+          <div class="hero-en">${c.en} · 進台 ${c.founded_tw} 年</div>
+          <div class="hero-meta">
+            <span class="meta-chip">${c.origin}</span>
+            <span class="meta-chip">${c.type === 'local' ? '本土企業' : '外商'}</span>
+            <span class="meta-chip highlight">排名 #${c.rank}</span>
+            <span class="meta-chip">主力產品：${c.products.star}</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <div class="hero-card hero-card-tagline" style="border-top:3px solid ${c.color}">
+          <div class="hc-label" style="color:${c.color}">品牌定位</div>
+          <div class="hc-tagline">${c.tagline}</div>
+        </div>
+        <div class="hero-card hero-card-essence">
+          <div class="hc-label" style="color:var(--plum)">價值主張</div>
+          <div class="hc-essence">${c.essence}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="paw-tabs">
+      <button class="paw-tab ${currentTab==='P'?'active':''}" data-tab="P" onclick="switchTab('P')">
+        <span class="tab-letter">P</span>近三年業績
+      </button>
+      <button class="paw-tab ${currentTab==='A'?'active':''}" data-tab="A" onclick="switchTab('A')">
+        <span class="tab-letter">A</span>直銷商人數
+      </button>
+      <button class="paw-tab ${currentTab==='S'?'active':''}" data-tab="S" onclick="switchTab('S')">
+        <span class="tab-letter">S</span>獎金制度
+      </button>
+      <button class="paw-tab ${currentTab==='R'?'active':''}" data-tab="R" onclick="switchTab('R')">
+        <span class="tab-letter">R</span>主力產品
+      </button>
+    </div>
+
+    <div id="panel-P" class="panel ${currentTab==='P'?'active':''}">
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="m-label">2022 業績</div>
+          <div class="m-val" style="color:${c.color}">${c.revenue[2022]}億</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">2023 業績</div>
+          <div class="m-val" style="color:${c.color}">${c.revenue[2023]}億</div>
+          <div class="m-delta ${trendClass(c.revenue[2023]>=c.revenue[2022]?'up':'dn')}">
+            ${c.revenue[2023]>=c.revenue[2022]?'▲':'▼'} ${Math.abs(((c.revenue[2023]-c.revenue[2022])/c.revenue[2022])*100).toFixed(1)}%
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">2024 業績</div>
+          <div class="m-val" style="color:${c.color}">${c.revenue[2024]}億${c.revenue[2024]!==Math.round(c.revenue[2024])?'':''}</div>
+          <div class="m-delta ${c.rev_trend}">
+            ${trendArrow(c.rev_trend)} ${Math.abs(((c.revenue[2024]-c.revenue[2023])/c.revenue[2023])*100).toFixed(1)}%
+          </div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">三年總增減</div>
+          <div class="m-val ${c.rev_trend}">${c.rev_delta}</div>
+          <div class="m-delta fl">${c.rev_note.slice(0,20)}…</div>
+        </div>
+      </div>
+      <div class="chart-section">
+        <div class="section-title">業績走勢（億元）</div>
+        <div class="chart-wrap"><canvas id="revenueChart" role="img" aria-label="${c.name}近三年業績走勢圖">${c.name} 2022:${c.revenue[2022]}億 2023:${c.revenue[2023]}億 2024:${c.revenue[2024]}億</canvas></div>
+      </div>
+      <div class="chart-section" style="border-left:3px solid ${c.color}; padding-left:18px; background:none; border-top:none; border-right:none; border-bottom:none; border-radius:0;">
+        <div style="font-size:13px; color:var(--muted); line-height:1.7;">${c.rev_note}</div>
+      </div>
+    </div>
+
+    <div id="panel-A" class="panel ${currentTab==='A'?'active':''}">
+      <div class="metrics-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="metric-card">
+          <div class="m-label">2022 直銷商人數</div>
+          <div class="m-val ${trendClass(c.members_trend)}" style="font-size:18px">${c.members[2022]}</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">2023 直銷商人數</div>
+          <div class="m-val ${trendClass(c.members_trend)}" style="font-size:18px">${c.members[2023]}</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">2024 直銷商人數</div>
+          <div class="m-val ${trendClass(c.members_trend)}" style="font-size:18px">${c.members[2024]}</div>
+        </div>
+      </div>
+      <div class="people-note">
+        <span>${c.members_note}</span>
+      </div>
+      ${c.id === 0 ? `
+      <div class="chart-section">
+        <div class="section-title">直銷商人數趨勢（萬人）</div>
+        <div class="chart-wrap"><canvas id="peopleChart" role="img" aria-label="安麗直銷商人數走勢">安麗 2022:30萬 2023:33萬 2024:35萬+</canvas></div>
+      </div>` : `
+      <div class="chart-section" style="text-align:center; padding:40px 20px;">
+        <div style="font-size:32px; color:var(--muted); margin-bottom:12px;">—</div>
+        <div style="font-size:13px; color:var(--muted);">此公司未公開直銷商人數，無法繪製趨勢圖</div>
+        <div style="font-size:12px; color:var(--faint); margin-top:8px;">台灣直銷業普遍不揭露此資訊，安麗為例外</div>
+      </div>`}
+    </div>
+
+    <div id="panel-S" class="panel ${currentTab==='S'?'active':''}">
+      <div class="metrics-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="metric-card">
+          <div class="m-label">制度類型</div>
+          <div class="m-val" style="font-size:15px; color:var(--plum)">${c.system.type}</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">入會門檻</div>
+          <div class="m-val" style="font-size:15px">${c.system.join_fee}</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">退貨保障</div>
+          <div class="m-val" style="font-size:13px; line-height:1.4">${c.system.exit}</div>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:16px;">
+        <div class="ic-title">獎金結構拆解</div>
+        <div style="font-size:11px; color:var(--muted); margin:-6px 0 14px;">點擊任一獎金項目，展開實際％數、計算邏輯、達標條件與階級門檻</div>
+        <div class="reward-list">
+          ${c.system.reward.map((r,i)=>`
+            <div class="reward-item" onclick="toggleReward('${currentCompany}-${i}')" id="rw-${currentCompany}-${i}">
+              <div class="reward-head">
+                <span class="reward-num">${String(i+1).padStart(2,'0')}</span>
+                <span class="reward-text">${r.name}</span>
+                <span class="reward-pct" style="color:${pctColor(r.source, c.color)}">${r.pct}</span>
+                <span class="reward-chev">▾</span>
+              </div>
+              <div class="reward-body" id="rwbody-${currentCompany}-${i}">
+                <div class="reward-detail-row"><span class="rd-key">計算邏輯</span><span class="rd-val">${r.logic}</span></div>
+                <div class="reward-detail-row"><span class="rd-key">達標條件</span><span class="rd-val">${r.condition}</span></div>
+                <div class="reward-detail-row"><span class="rd-key">階級門檻</span><span class="rd-val">${r.tier}</span></div>
+                <div class="reward-source ${srcClass(r.source)}">${srcLabel(r.source)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:16px;">
+        <div class="ic-title">制度特色與運作邏輯</div>
+        <div style="font-size:14px; color:var(--text); line-height:1.8;">${c.system.feature}</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="assess-card strength" style="background:var(--surface); border:1px solid var(--border); border-left:3px solid #1a8a4a;">
+          <div class="ac-label">制度優勢觀察</div>
+          <ul>${c.system.system_pros.map(s=>`<li>${s}</li>`).join('')}</ul>
+        </div>
+        <div class="assess-card weakness" style="background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--crimson);">
+          <div class="ac-label">制度風險與限制</div>
+          <ul>${c.system.system_cons.map(w=>`<li>${w}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="panel-R" class="panel ${currentTab==='R'?'active':''}">
+      <div class="star-banner" style="border-left:4px solid ${c.color};">
+        <div class="star-label">明星主力產品</div>
+        <div class="star-name" style="color:${c.color}">${c.products.star}</div>
+        <div class="star-desc">${c.products.star_detail}</div>
+      </div>
+
+      <div class="metrics-row" style="grid-template-columns:repeat(2,1fr); margin-top:20px;">
+        <div class="metric-card">
+          <div class="m-label">產品總數</div>
+          <div class="m-val" style="color:${c.color}">${c.products.count}</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-label">產品策略定位</div>
+          <div class="m-val" style="font-size:14px; line-height:1.5">${c.products.positioning}</div>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:16px;">
+        <div class="ic-title">主要產品線 · 業績佔比</div>
+        <div style="font-size:11px; color:var(--muted); margin:-6px 0 14px;">點擊產品線查看佔比推估依據與資料來源</div>
+        <div class="prodline-grid">
+          ${c.products.lines.map((l,i)=>`
+            <div class="prodline-chip" style="border-left:3px solid ${c.color}" onclick="toggleLine('${currentCompany}-${i}')" id="pl-${currentCompany}-${i}">
+              <div class="pl-head">
+                <span class="pl-name">${l.name}</span>
+                <span class="pl-pct" style="color:${l.source==='official'?c.color:'var(--muted)'}">${l.pct}</span>
+              </div>
+              <div class="pl-bar"><div class="pl-bar-fill" style="width:${pctWidth(l.pct)}%; background:${c.color}"></div></div>
+              <div class="pl-body" id="plbody-${currentCompany}-${i}">
+                <div class="pl-basis">${l.basis}</div>
+                <div class="reward-source ${srcClass(l.source)}">${srcLabel(l.source)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:12px; line-height:1.6;">
+          ※ 除標示「官方公開」者外，佔比均為依各公司主力定位與明星商品聲量之<span style="color:var(--plum)">業界推估</span>，僅供競品分析參考，不應作為官方數據引用。各百分比加總因四捨五入未必為100%。
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:16px;">
+        <div class="ic-title">產品競爭力分析</div>
+        <div style="font-size:14px; color:var(--text); line-height:1.8;">${c.products.analysis}</div>
+      </div>
+
+      <div class="threat-row" style="border-left:3px solid ${c.color}; background:var(--surface);">
+        <div class="t-label" style="color:${c.color}">對雅芳的競爭意涵</div>
+        <div class="t-text">${c.products.vs_avon}</div>
+      </div>
+    </div>
+  `;
+
+  if (currentTab === 'P') setTimeout(() => renderRevenueChart(), 80);
+  if (currentTab === 'A' && currentCompany === 0) setTimeout(() => renderPeopleChart(), 80);
+}
+
+function renderRevenueChart() {
+  destroyChart('revenueChart');
+  const c = COMPANIES[currentCompany];
+  const canvas = document.getElementById('revenueChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const vals = [c.revenue[2022], c.revenue[2023], c.revenue[2024]];
+  const minV = Math.min(...vals) * 0.85;
+  const maxV = Math.max(...vals) * 1.12;
+  chartInstances['revenueChart'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['2022', '2023', '2024'],
+      datasets: [{
+        label: '業績（億元）',
+        data: vals,
+        backgroundColor: [c.color + '66', c.color + '88', c.color + 'cc'],
+        borderColor: [c.color, c.color, c.color],
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }, {
+        label: '折線',
+        data: vals,
+        type: 'line',
+        borderColor: c.color,
+        borderWidth: 2,
+        pointBackgroundColor: c.color,
+        pointRadius: 5,
+        tension: 0.3,
+        fill: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: ctx => ` ${ctx.parsed.y} 億元` }
+        }
+      },
+      scales: {
+        y: {
+          min: Math.floor(minV / 5) * 5,
+          max: Math.ceil(maxV / 5) * 5,
+          ticks: {
+            color: 'rgba(58,46,42,0.55)',
+            callback: v => v + '億',
+            font: { size: 11 }
+          },
+          grid: { color: 'rgba(58,46,42,0.08)' }
+        },
+        x: {
+          ticks: { color: 'rgba(58,46,42,0.7)', font: { size: 12 } },
+          grid: { display: false }
+        }
+      }
+    }
+  });
+}
+
+function renderPeopleChart() {
+  destroyChart('peopleChart');
+  const canvas = document.getElementById('peopleChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  chartInstances['peopleChart'] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['2022', '2023', '2024'],
+      datasets: [{
+        label: '直銷商人數（萬人）',
+        data: [30, 33, 35],
+        borderColor: '#0DACBF',
+        backgroundColor: 'rgba(13,172,191,0.12)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#0DACBF',
+        pointRadius: 6,
+        tension: 0.4,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.y} 萬人` } }
+      },
+      scales: {
+        y: {
+          min: 25, max: 40,
+          ticks: { color: 'rgba(58,46,42,0.55)', callback: v => v+'萬', font:{size:11} },
+          grid: { color: 'rgba(58,46,42,0.08)' }
+        },
+        x: { ticks: { color: 'rgba(58,46,42,0.7)', font:{size:12} }, grid:{ display:false } }
+      }
+    }
+  });
+}
+
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
